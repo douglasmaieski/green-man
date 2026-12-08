@@ -186,3 +186,36 @@ void man_return(MWorker *worker)
 {
   man_do_return(worker);
 }
+
+int _splice(void *ctx);
+
+int man_splice(MWorker *worker,
+               int fd_out, long fd_out_off,
+               int fd_in, long fd_in_off,
+               int len,
+               unsigned int flags)
+{
+  struct {
+    char op;
+    char _pad0[3];
+    int fd_out;
+    long fd_out_off;
+    long fd_in_off;
+    unsigned int len;
+    unsigned int flags;
+    MWorker *worker;
+    int _pad1;
+    int fd_in;
+  } ctx = {0};
+
+  ctx.op = 30;
+  ctx.fd_out = fd_out;
+  ctx.fd_out_off = fd_out_off;
+  ctx.fd_in_off = fd_in_off;
+  ctx.len = len;
+  ctx.flags = flags;
+  ctx.worker = worker;
+  ctx.fd_in = fd_in;
+
+  return _splice(&ctx);
+}

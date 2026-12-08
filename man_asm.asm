@@ -39,6 +39,8 @@ global man_accept
 global man_unlinkat
 global man_sleep
 global man_cond_wait
+global _splice
+global man_statx
 
 
 _save_regs:
@@ -337,6 +339,18 @@ man_openat:
 
   pxor xmm3,xmm3
 
+  jmp _make_call
+
+
+_splice:
+  ; rdi -> CTX
+  movdqu xmm0,[rdi]
+  movdqu xmm1,[rdi+16]
+  movdqu xmm2,[rdi+32]
+  pxor xmm3,xmm3
+
+  mov rdi,[rdi+32]
+  
   jmp _make_call
 
 
@@ -667,3 +681,31 @@ man_cond_wait:
   pop rcx
   pop rbx
   ret
+
+
+man_statx:
+  ; rdi -> MWorker
+  ; esi -> dir_fd
+  ; rdx -> pathname
+  ; ecx -> flags
+  ; r8d -> mask
+  ; r9  -> buf *
+
+  mov r10d,esi ; fd
+  shl r10,32   
+  or r10,21    ; statx opcode 21
+  movq xmm0,r10 
+  pinsrq xmm0,r9,1
+
+  movq xmm1,rdx
+  
+  mov r10d,ecx
+  shl r10,32
+  or r10,r8
+  pinsrq xmm1,r10,1
+
+  movq xmm2,rdi
+
+  pxor xmm3,xmm3
+
+  jmp _make_call

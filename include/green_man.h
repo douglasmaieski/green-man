@@ -7,10 +7,12 @@
 #ifndef GREEN_MAN_H
 #define GREEN_MAN_H
 
+#define _GNU_SOURCE
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/socket.h>
 #include <sys/uio.h>
+#include <sys/stat.h>
 
 /* ── Portable integer aliases ────────────────────────────────────── */
 
@@ -85,6 +87,12 @@ int man_close(MWorker *worker, int fd);
 
 int man_fsync(MWorker *worker, int fd);
 
+int man_splice(MWorker *worker,
+               int fd_out, long fd_out_off,
+               int fd_in, long fd_in_off,
+               unsigned int len,
+               unsigned int flags);
+
 /* ── File system ─────────────────────────────────────────────────── */
 
 int man_openat(MWorker *worker,
@@ -94,6 +102,11 @@ int man_openat(MWorker *worker,
 int man_unlinkat(MWorker *worker,
                  int dirfd, const char *pathname,
                  int flags);
+
+int man_statx(MWorker *worker,
+              int dirfd, const char *restrict pathname, int flags,
+              unsigned int mask, struct statx *restrict statxbuf);
+          
 
 /* ── Networking ──────────────────────────────────────────────────── */
 
