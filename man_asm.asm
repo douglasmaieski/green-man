@@ -41,6 +41,7 @@ global man_sleep
 global man_cond_wait
 global _splice
 global man_statx
+global man_renameat
 
 
 _save_regs:
@@ -704,6 +705,31 @@ man_statx:
   or r10,r8
   pinsrq xmm1,r10,1
 
+  movq xmm2,rdi
+
+  pxor xmm3,xmm3
+
+  jmp _make_call
+
+
+man_renameat:
+  ; rdi -> MWorker
+  ; esi -> olddirfd
+  ; rdx -> oldpath
+  ; ecx -> newdirfd
+  ; r8  -> newpath
+  ; r9d -> flags
+  shl rsi,32
+  or rsi,35        ; renameat
+  movq xmm0,rsi
+  pinsrq xmm0,r8,1
+
+  movq xmm1,rdx
+  mov ecx,ecx
+  shl r9,32
+  or rcx,r9
+  pinsrq xmm1,rcx,1
+  
   movq xmm2,rdi
 
   pxor xmm3,xmm3

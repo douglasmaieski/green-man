@@ -106,7 +106,11 @@ int man_unlinkat(MWorker *worker,
 int man_statx(MWorker *worker,
               int dirfd, const char *restrict pathname, int flags,
               unsigned int mask, struct statx *restrict statxbuf);
-          
+
+int man_renameat(MWorker *worker,
+                 int olddirfd, const char *oldpath,
+                 int newdirfd, const char *newpath,
+                 int flags);
 
 /* ── Networking ──────────────────────────────────────────────────── */
 
